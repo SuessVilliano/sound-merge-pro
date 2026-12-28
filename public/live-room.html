@@ -1,0 +1,180 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Live Room · Sound Merge</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 65% -25%,#343054,transparent 55%),#0c0d14;color:#f6f6ff;font:14px system-ui;margin:auto;padding:20px;max-width:1250px}button,select,input,a{font:inherit;color:inherit;background:#272936;border:1px solid #404252;border-radius:9px;padding:9px;max-width:100%;cursor:pointer}button:hover,a:hover{border-color:#bca6ff}input[type=range]{accent-color:#ab99ff;width:94px;padding:0}input[type=number]{width:76px}input[type=file]{width:235px}header,.row,section>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{justify-content:space-between}strong,h1{letter-spacing:-.04em}h1{font-size:29px;margin:0}b,small,label,summary{color:#c3c4da}small,b{font-size:11px;text-transform:uppercase;letter-spacing:.11em}section,details{background:#191b26;border:1px solid #323446;border-radius:16px;padding:15px;margin:12px 0}summary{cursor:pointer}p{line-height:1.55}.mint,.hit,#grid .on{background:#73ebcc!important;color:#092821!important}.purple{background:#a893ff;color:#171229}#rec{color:#ff8696}#rec.hot{background:#a52348;color:white}#status{color:#80f6d5;flex:1;min-width:195px}#clock{font:19px monospace}#pads{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;flex:1;min-width:250px}#pads button{background:linear-gradient(#393846,#242533);border:2px solid #ab96ff;box-shadow:0 3px #090911;height:53px}#pads button:nth-child(-n+4){border-color:#62ccbb}#pads .learn{border-color:orange}#controls{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:1;min-width:265px}#controls label{text-align:center;font-size:12px}#controls input{display:block;width:90%;margin:6px auto}#keys{position:relative;display:flex;margin-top:16px;height:115px;background:black}#keys button{padding:0;width:6.66667%;background:linear-gradient(#c2c1cd,#fff);border:1px solid #151521;border-radius:0 0 6px 6px;color:#37354a;display:flex;align-items:end;justify-content:center;padding-bottom:7px;font-size:12px}#keys .black{position:absolute;top:0;height:60%;background:linear-gradient(#080910,#272737);width:4%;box-shadow:0 5px 3px #0007;color:white}#grid{display:grid;grid-template-columns:68px repeat(16,1fr);gap:4px;margin-top:12px;align-items:center;font-size:12px}#grid button{padding:0;height:23px;border-radius:5px}#grid button:nth-child(17n+6),#grid button:nth-child(17n+7),#grid button:nth-child(17n+8),#grid button:nth-child(17n+9),#grid button:nth-child(17n+14),#grid button:nth-child(17n+15),#grid button:nth-child(17n+16),#grid button:nth-child(17n+17){background:#3b3b50}#grid .now{outline:2px solid #fff}#grid,#keys,#pads{touch-action:none;user-select:none}.row+.row{margin-top:10px}.track{border-top:1px solid #404257;padding-top:10px;overflow-wrap:anywhere}.track span{flex:1;min-width:100px}meter{accent-color:#68ffbd;width:100px}#history{max-width:260px}@media(max-width:600px){body{padding:6px}section{padding:9px}#grid{gap:2px;grid-template-columns:53px repeat(16,1fr)}#keys button{font-size:10px}}
+</style>
+<header><div><small>Sound Merge　/　Studio</small><h1>Live Room</h1></div><div class=row><input id=name value="First session" aria-label="Session name" maxlength=64><button id=save>Save locally</button><select id=sessions aria-label="Saved sessions"></select><button id=load>Open</button><button class=purple id=bounce>Export WAV</button></div></header>
+<section><div><button id=play class=mint>▶ Play</button><button id=stop>■ Stop</button><button id=rec>● Record</button><strong id=clock>0:00</strong><label>BPM <input id=bpm type=number min=40 max=220 value=92></label><label><input id=click type=checkbox> Click</label><span id=status role=status>Ready to play · tap a key or pad</span></div></section>
+<section><div><button id=midi>Connect MPK</button><select id=ports aria-label="MIDI input"><option>On-screen</option></select><button id=mic>Enable mic</button><select id=ins aria-label="Input"><option value="">System input</option></select><select id=channel aria-label="Mic channel"><option value=0>Input 1</option><option value=1>Input 2</option></select><meter id=meter min=0 max=1 high=.87 optimum=.45></meter><select id=outs aria-label="Speaker"><option value="">System speakers</option></select></div>
+<div class=row><small>MPK mini</small><select id=voice aria-label="Sound"><option>Electric piano</option><option>Soft keys</option><option>Organ</option><option>Sub bass</option><option>Analog lead</option><option>Sample</option></select><button id=down>− Oct</button><span id=oct>4</span><button id=up>+ Oct</button><button id=learn>Map pads</button><button id=cc>Map knobs</button><a href="https://pocket-studio-meta-svs-projects.vercel.app/" target=_blank rel=noopener>Practice ↗</a></div>
+<div class=row><div id=pads></div><div id=controls></div></div><div id=keys></div></section>
+<section><div><strong>Beat Lab</strong><small>1 bar · drag to paint</small><button id=clear>Clear pattern</button><label>Sample destination <select id=dest></select></label><input type=file id=sample accept="audio/*" aria-label="Load sample"></div><div id=grid></div></section>
+<section id=drop><div><strong>Takes &amp; stems</strong><input type=file id=files multiple accept="audio/*" aria-label="Import stems"><select id=history hidden aria-label="Forge track"></select><button id=add hidden>Add from Forge</button></div><p>Drop audio here. Record layers keys, pads and any enabled mic from the start. Use headphones or direct monitoring on the interface.</p><div id=tracks></div></section>
+<details><summary>First session · setup, recording and saving</summary><p>Plug in the MPK and Focusrite before connecting. In desktop Chrome, enable the mic to list audio devices. Select your interface input and speaker output, or use system sound settings. Watch the meter as you sing. Mic playback stays off to prevent feedback. Disable the mic to record keys alone.</p><p>Find C just left of two black keys. Try A S D F G H J K on your computer. Hold several together. Octave buttons shift the visible keyboard. Map pads by striking the highlighted positions in sequence. Map knobs by turning each in order, starting with Master. Choose a sample destination before loading a short sound. A keyboard sample plays at original pitch on middle C.</p><p>Paint kick on steps 1 and 9, snare on 5 and 13. Press Play to rehearse, Stop, then Record. Stop again to keep the take. Each pass starts at zero. Adjust offsets in milliseconds to align vocals. Export repeats the pattern through the last take or one bar minimum. Save stores audio in this browser under the session name, replacing any same-name save. Export before clearing browser data. Use headphones at a low level.</p></details>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t
+const button=(parent,title,fn)=>{let b=document.createElement('button');b.textContent=title;parent.append(b);if(fn)b.onclick=fn;return b}
+const names=['Kick','Snare','Closed','Open','Clap','Tom','Rim','Shake'],labels=['Master','Keys','Drums','Tone','Bass','Air','Delay','Feedback']
+let ctx,bus,stream,analyser,capture,access,port,start=null,recording=false,next=0,timer,oct=4,pattern=Array(128).fill(false),tracks=[],samples={},padMap={},knobs=[],mapping='',offset=0,events=[],chunks=[],held=new Map(),dirty=false
+const values=[.65,.68,.72,.88,.5,.5,.08,.25],tempo=()=>Math.min(220,Math.max(40,+$('bpm').value||92)),step=()=>15/tempo()
+function graph(c){
+ const master=c.createGain(),keys=c.createGain(),drums=c.createGain(),tone=c.createBiquadFilter(),low=c.createBiquadFilter(),air=c.createBiquadFilter(),delay=c.createDelay(),wet=c.createGain(),fb=c.createGain(),lim=c.createDynamicsCompressor()
+ low.type='lowshelf';low.frequency.value=180;air.type='highshelf';air.frequency.value=5000
+ keys.connect(tone).connect(low);drums.connect(low);low.connect(air).connect(master).connect(lim).connect(c.destination)
+ delay.delayTime.value=.28;air.connect(delay).connect(wet).connect(master);delay.connect(fb).connect(delay)
+ lim.threshold.value=-9;lim.ratio.value=12
+ function update(){[master.gain,keys.gain,drums.gain,tone.frequency,low.gain,air.gain,wet.gain,fb.gain].forEach((p,i)=>p.setTargetAtTime([values[0],values[1],values[2],180+values[3]**2*18000,values[4]*24-12,values[5]*24-12,values[6],values[7]*.78][i],c.currentTime,.008))}
+ update();return {c,keys,drums,low,master,update}
+}
+function ready(){if(!ctx){ctx=new AudioContext({latencyHint:'interactive'});bus=graph(ctx)}if(ctx.state==='suspended')ctx.resume()}
+function sound(g,e,t,d){
+ const {c}=g,p=e.pad,n=e.note,v=e.v||.75,amp=c.createGain(),src=[],sample=samples[p??(e.voice===5?8:-1)]
+ amp.connect(p==null?g.keys:g.drums)
+ function add(s){s.connect(amp);s.start(t);src.push(s)}
+ let length=d,level=.19*v
+ if(sample){let s=c.createBufferSource();s.buffer=sample;s.playbackRate.value=p==null?2**((n-60)/12):1;level=.65*v;add(s);if(p!=null)length=sample.duration}
+ else if(p!=null){
+ length=[.44,.22,.065,.4,.2,.34,.09,.12][p];level=v*(p===0?.8:.33)
+ if([0,1,5,6].includes(p)){let s=c.createOscillator();s.frequency.setValueAtTime([160,250,0,0,0,240,730][p],t);s.frequency.exponentialRampToValueAtTime([44,145,1,1,1,92,500][p],t+length*.46);add(s)}
+ if(![0,5,6].includes(p)){let s=c.createBufferSource(),b=c.createBuffer(1,Math.ceil(length*c.sampleRate),c.sampleRate),a=b.getChannelData(0),prev=0;for(let i=0;i<a.length;i++){let r=Math.random()*2-1;a[i]=(r-prev*.94)*(p===4?.5+.5*Math.cos(i/c.sampleRate*410):1);prev=r}s.buffer=b;add(s)}
+ }else{
+ if(e.voice===5){say('Load a keyboard sample first');return ()=>{}}
+ const f=440*2**((n-69)/12)
+ ;[[1,2,3],[1,2],[1,2,4],[.5,1],[1,1.006]][e.voice].forEach((ratio,i)=>{let s=c.createOscillator(),a=c.createGain();s.type=e.voice===4?'sawtooth':e.voice===1?'triangle':'sine';s.frequency.value=f*ratio;a.gain.setValueAtTime(i?.32/i:.88,t);if(e.voice<2)a.gain.exponentialRampToValueAtTime(.001,t+(i?.62:3));s.connect(a).connect(amp);s.start(t);src.push(s)})
+ }
+ amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(level,t+.004)
+ function end(at){at=Math.max(t+.005,at);if(p!=null&&!sample)amp.gain.exponentialRampToValueAtTime(.0001,at);else amp.gain.setTargetAtTime(.00001,at,.023);src.forEach(s=>s.stop(at+.16))}
+ if(length!=null)end(t+length);return p==null?end:()=>{}
+}
+function note(n){return 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')[n%12]+(Math.floor(n/12)-1)}
+function release(id){const x=held.get(id);if(!x)return;x.off(ctx.currentTime);x.el?.classList.remove('hit');if(x.e.time!=null)x.e.duration=Math.max(.04,ctx.currentTime-start-x.e.time);held.delete(id)}
+function press(id,e){ready();release(id);e.voice=$('voice').selectedIndex;if(e.pad==null&&e.voice===5&&!samples[8])return say('Load a keyboard sample first')
+ if(recording){e.time=Math.max(0,ctx.currentTime-start);events.push(e)}
+ const el=e.pad==null?$('n'+e.note):$('p'+e.pad);el?.classList.add('hit');say(e.pad==null?note(e.note)+(el?'':' · adjust octave to see key'):names[e.pad])
+ held.set(id,{e,off:sound(bus,e,ctx.currentTime),el})}
+function bind(b,e){b.onpointerdown=x=>{b.setPointerCapture(x.pointerId);press(x.pointerId,{...e})};b.onlostpointercapture=x=>release(x.pointerId)}
+function keyboard(){$('keys').replaceChildren();$('oct').textContent=oct;let w=0;for(let i=0;i<25;i++){let n=12*(oct+1)+i,b=button($('keys'),note(n));b.id='n'+n;if(note(n).includes('♯')){b.className='black';b.style.left=(w*100/15-2)+'%';b.textContent='';b.ariaLabel=note(n)}else w++;bind(b,{note:n})}}
+$('up').onclick=()=>{oct=Math.min(7,oct+1);keyboard()};$('down').onclick=()=>{oct=Math.max(0,oct-1);keyboard()};keyboard()
+function typing(x){let i='awsedftgyhujk'.indexOf(x.key.toLowerCase());if(i<0||x.key.length!==1)return;if(x.type==='keyup')release(x.code);else if(!x.repeat&&!x.metaKey&&!x.ctrlKey&&!/INPUT|SELECT/.test(x.target.tagName))press(x.code,{note:12*(oct+1)+i})}
+onkeydown=onkeyup=typing;onblur=()=>[...held.keys()].forEach(release)
+for(let p of [4,5,6,7,0,1,2,3]){let b=button($('pads'),(p+1)+' '+names[p]);b.id='p'+p;bind(b,{pad:p})}
+function set(i,v){values[i]=v;$('k'+i).value=v;bus?.update();dirty=true}
+labels.forEach((l,i)=>{let a=document.createElement('label');a.textContent=l;let k=document.createElement('input');k.type='range';k.min=0;k.max=1;k.step=.001;k.value=values[i];k.id='k'+i;k.oninput=()=>set(i,+k.value);a.append(k);$('controls').append(a)})
+function map(type){mapping=type;offset=0;document.querySelectorAll('.learn').forEach(b=>b.classList.remove('learn'));if(type==='pad')$('p0').classList.add('learn');say(type==='pad'?'Strike pad 1':type?'Turn Master knob':'Mapping off')}
+let pending=[]
+$('learn').onclick=()=>{pending=[];map(mapping==='pad'?'':'pad')};$('cc').onclick=()=>{pending=[];map(mapping==='cc'?'':'cc')}
+function midi({data:[s,n,v]}){const cmd=s>>4,ch=s&15,id=ch+'-'+n
+ if(mapping&&((mapping==='pad'&&cmd===9&&v)||(mapping==='cc'&&cmd===11))){
+ if(pending.includes(id))return;pending.push(id);document.querySelector('.learn')?.classList.remove('learn')
+ if(++offset===8){if(mapping==='pad')padMap=Object.fromEntries(pending.map((a,i)=>[a,i]));else knobs=pending;map('');dirty=true;say('Mapped · save session to keep');return}
+ if(mapping==='pad')$('p'+offset).classList.add('learn');say(mapping==='pad'?'Strike pad '+(offset+1):'Turn '+labels[offset]);return}
+ if(mapping==='cc'&&cmd===11)return;if(cmd===11){let i=knobs.indexOf(id);if(i>=0)set(i,v/127);return}
+ if(cmd===8||cmd===9&&!v)return release(id)
+ if(cmd===9){let pad=padMap[id]??(!Object.keys(padMap).length&&ch===9&&n>=36&&n<44?n-36:null)
+ if(pad==null&&(n<12*(oct+1)||n>12*(oct+3))){oct=Math.min(7,Math.max(0,Math.floor(n/12)-1));keyboard()}
+ press(id,{pad,note:n,v:v/127})}}
+function connect(){onblur();if(port)port.onmidimessage=null;port=access.inputs.get($('ports').value);if(port)port.onmidimessage=midi;say(port?'Connected · '+port.name:'No MIDI input detected')}
+$('ports').onchange=connect
+$('midi').onclick=async()=>{ready();try{access??=await navigator.requestMIDIAccess();access.onstatechange=()=>{let list=[...access.inputs.values()];$('ports').replaceChildren(...list.map(p=>new Option(p.name,p.id)));$('ports').value=(list.find(p=>p.id===port?.id)||list.find(p=>/mpk/i.test(p.name))||list[0])?.id||'';connect()};access.onstatechange()}catch{say('Allow MIDI in desktop Chrome and reconnect')}}
+let paint=null
+function draw(){pattern.forEach((v,i)=>$('s'+i).classList.toggle('on',v))}
+function fill(b){if(paint===null||b?.parentNode!==$('grid')||!b.id)return;pattern[+b.id.slice(1)]=paint;b.classList.toggle('on',paint);dirty=true}
+;[...names,'Keyboard'].forEach((n,p)=>{$('dest').add(new Option(n,p));if(p===8)return;$('grid').append(document.createTextNode(n));for(let j=0;j<16;j++){let i=p*16+j,b=button($('grid'),'');b.id='s'+i;b.ariaLabel=n+' '+(j+1);b.onpointerdown=x=>{paint=!pattern[i];fill(b)};b.onclick=x=>{if(!x.detail){pattern[i]=!pattern[i];dirty=true;draw()}}}})
+$('grid').onpointermove=x=>fill(document.elementFromPoint(x.clientX,x.clientY));onpointerup=onpointercancel=()=>paint=null
+$('clear').onclick=()=>{pattern.fill(false);dirty=true;draw()}
+function disconnect(){stream?.getTracks().forEach(t=>t.stop());stream=null;capture?.disconnect();capture=null;analyser=null;$('meter').value=0;$('mic').textContent='Enable mic'}
+let moduleReady
+async function enable(){
+ ready();disconnect();$('mic').disabled=true
+ try{
+ moduleReady??=ctx.audioWorklet.addModule('/capture.js')
+ await moduleReady
+ stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:$('ins').value?{exact:$('ins').value}:undefined,channelCount:{ideal:2},echoCancellation:false,autoGainControl:false,noiseSuppression:false}})
+ let devices=await navigator.mediaDevices.enumerateDevices()
+ for(let [id,kind] of [['ins','audioinput'],['outs','audiooutput']]){let sel=$(id),old=id==='ins'?stream.getAudioTracks()[0].getSettings().deviceId:sel.value;sel.length=1;devices.filter(d=>d.kind===kind).forEach(d=>sel.add(new Option(d.label||kind,d.deviceId)));sel.value=old||''}
+ let source=ctx.createMediaStreamSource(stream),split=ctx.createChannelSplitter(2)
+ analyser=ctx.createAnalyser();capture=new AudioWorkletNode(ctx,'take')
+ source.connect(split);split.connect(analyser,+$('channel').value);analyser.connect(capture).connect(ctx.destination)
+ capture.port.onmessage=({data})=>{if(recording)chunks.push(data)}
+ $('mic').textContent='Disable mic';say('Mic active · check the meter')
+ }catch(e){disconnect();say('Input unavailable · '+e.message)}finally{$('mic').disabled=false}
+}
+$('mic').onclick=()=>stream?disconnect():enable();$('ins').onchange=$('channel').onchange=enable
+$('outs').onchange=async()=>{ready();try{await ctx.setSinkId($('outs').value);say('Output changed')}catch{$('outs').value=ctx.sinkId||'';say('Select output in system sound settings')}}
+setInterval(()=>{if(analyser){let a=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(a);$('meter').value=Math.max(...a.map(Math.abs))}},70)
+function tick(g,i,t){for(let p=0;p<8;p++)if(pattern[p*16+i%16])sound(g,{pad:p},t)}
+function layers(g,at){for(let tr of tracks){if(tr.mute)continue;let t=at+tr.shift/1000,a=g.c.createGain();a.gain.value=tr.volume;a.connect(g.low)
+ if(tr.audio){let s=g.c.createBufferSource();s.buffer=tr.audio;s.connect(a);if(t+tr.audio.duration>at)s.start(Math.max(at,t),Math.max(0,at-t))}
+ if(tr.events)for(let e of tr.events)if(t+e.time>=at){let gain=g.c.createGain();gain.gain.value=tr.volume;gain.connect(e.pad==null?g.keys:g.drums);sound({...g,keys:gain,drums:gain},e,t+e.time,e.duration||.2)}
+}}
+function run(rec){stop();ready();$('bpm').value=tempo();recording=rec;capture?.port.postMessage(rec);events=[];chunks=[];next=0;start=ctx.currentTime+.055;layers(bus,start)
+ for(let id of ['bpm','channel','ins','mic','load','bounce','save','files','sample','add'])$(id).disabled=true
+ $('rec').classList.toggle('hot',rec);say(rec?'Recording · Stop to keep take':'Playing · Stop to rewind')
+ function pump(){let elapsed=ctx.currentTime-start;if(rec&&elapsed>=600)return stop()
+ while(next*step()<elapsed+.11){let t=start+next*step();if(t>=ctx.currentTime){tick(bus,next,t);if($('click').checked&&next%4===0)sound(bus,{pad:6,v:.35},t)}next++}
+ $('clock').textContent=Math.floor(Math.max(0,elapsed)/60)+':'+String(Math.floor(Math.max(0,elapsed)%60)).padStart(2,'0')
+ pattern.forEach((_,i)=>$('s'+i).classList.toggle('now',i%16===Math.floor(elapsed/step())%16))}
+ timer=setInterval(pump,25);pump()}
+function add(name,data){tracks.push({name,volume:.75,shift:0,...data});dirty=true;show()}
+function stop(){if(start===null)return;clearInterval(timer);onblur()
+ if(recording){let duration=Math.max(.01,ctx.currentTime-start)
+ if(events.length)add('MPK '+(tracks.length+1),{events,duration})
+ if(chunks.length){let audio=ctx.createBuffer(1,Math.ceil(duration*ctx.sampleRate),ctx.sampleRate),a=audio.getChannelData(0)
+ for(let {time,pcm} of chunks){let i=Math.round((time-start)*ctx.sampleRate);if(i<a.length&&i+pcm.length>0)a.set(pcm.subarray(Math.max(0,-i),a.length-i),Math.max(0,i))}
+ add('Mic '+(tracks.length+1),{audio,duration})}}
+ capture?.port.postMessage(false);start=null;recording=false;chunks=[];bus.master.disconnect();bus=graph(ctx)
+ for(let id of ['bpm','channel','ins','mic','load','bounce','save','files','sample','add'])$(id).disabled=false
+ $('rec').classList.remove('hot');document.querySelectorAll('.now').forEach(b=>b.classList.remove('now'));say('Stopped · ready to play')}
+$('stop').onclick=stop;$('rec').onclick=()=>recording?stop():run(true);$('play').onclick=()=>run(false)
+function show(){$('tracks').replaceChildren();tracks.forEach((tr,i)=>{
+ let row=document.createElement('div');row.className='row track';$('tracks').append(row)
+ let title=document.createElement('span');title.textContent=tr.name+' · '+tr.duration.toFixed(1)+'s';row.append(title)
+ function field(label,type,key,min,max,step){let l=document.createElement('label');l.textContent=label+' ';let input=document.createElement('input');Object.assign(input,{type,min,max,step,value:tr[key]});input.onchange=()=>{stop();input.value=tr[key]=Math.min(max,Math.max(min,+input.value));dirty=true};l.append(input);row.append(l)}
+ field('Level','range','volume',0,1.5,.01);field('Offset ms','number','shift',-600000,600000,1)
+ button(row,tr.mute?'Unmute':'Mute',()=>{stop();tr.mute=!tr.mute;dirty=true;show()})
+ if(tr.audio)button(row,'To sample',()=>assign(tr.audio))
+ button(row,'Remove',()=>{if(confirm('Remove this take?')){stop();tracks.splice(i,1);dirty=true;show()}})
+})}
+function assign(audio){let p=+$('dest').value,s=prompt('Start in seconds','0');if(s===null)return
+ let end=prompt('End in seconds',String(Math.min(audio.duration,+s+2)));if(!end)return
+ let a=Math.floor(+s*audio.sampleRate),b=Math.min(audio.length,Math.round(+end*audio.sampleRate))
+ if(!(a>=0&&b>a&&b-a<=30*audio.sampleRate))return say('Choose a region up to 30 seconds')
+ let buf=ctx.createBuffer(audio.numberOfChannels,b-a,audio.sampleRate);for(let i=0;i<buf.numberOfChannels;i++)buf.copyToChannel(audio.getChannelData(i).slice(a,b),i)
+ samples[p]=buf;if(p===8)$('voice').selectedIndex=5;dirty=true;say('Sample ready · '+(names[p]||'Keyboard'))}
+async function ingest(blob,name,sample=false){ready();try{let audio=await ctx.decodeAudioData(await blob.arrayBuffer());if(sample)assign(audio);else{add(name,{audio,duration:audio.duration});say('Added '+name)}}catch{say('Decode failed · try WAV or MP3')}}
+async function files(list){for(let file of list)await ingest(file,file.name)}
+$('files').onchange=e=>files(e.target.files);$('sample').onchange=e=>{let f=e.target.files[0];if(f)ingest(f,f.name,true)}
+$('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();if(start===null)files(e.dataTransfer.files)}
+let forge=[]
+window.onmessage=e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='forge-tracks')return
+ forge=e.data.tracks;$('history').replaceChildren(...forge.map((t,i)=>new Option(t.title,i)));$('add').hidden=$('history').hidden=!forge.length}
+if(parent!==window)parent.postMessage({type:'room-ready'},location.origin)
+$('add').onclick=async()=>{let t=forge[+$('history').value];ready();try{let url=new URL(t.audioUrl,location.href);if(!['https:','blob:','data:'].includes(url.protocol))throw Error();let r=await fetch(url);if(!r.ok)throw Error();await ingest(await r.blob(),t.title)}catch{say('Track unavailable · drop a downloaded copy here')}}
+function pack(b){return b&&{rate:b.sampleRate,data:Array.from({length:b.numberOfChannels},(_,i)=>b.getChannelData(i))}}
+function unpack(b){if(!b)return;let audio=ctx.createBuffer(b.data.length,b.data[0].length,b.rate);b.data.forEach((a,i)=>audio.copyToChannel(a,i));return audio}
+let db,scope=location.hash.slice(1)||'local'
+const request=indexedDB.open('soundmerge-room-'+scope,1)
+request.onupgradeneeded=()=>request.result.createObjectStore('projects')
+request.onsuccess=()=>{db=request.result;list()}
+function list(){let req=db.transaction('projects').objectStore('projects').getAllKeys();req.onsuccess=()=>{$('sessions').replaceChildren(...req.result.map(n=>new Option(n,n)));$('sessions').value=$('name').value}}
+$('save').onclick=()=>{if(!db||!$('name').value.trim())return say('Storage unavailable or session name missing')
+ let tx=db.transaction('projects','readwrite');tx.oncomplete=()=>{dirty=false;list();say('Saved in this browser')};tx.onabort=()=>say('Save failed · check free space')
+ tx.objectStore('projects').put({pattern,values,tracks:tracks.map(t=>({...t,audio:pack(t.audio)})),samples:Object.entries(samples).map(([k,v])=>[k,pack(v)]),tempo:tempo(),padMap,knobs,oct,voice:$('voice').selectedIndex},$('name').value)}
+$('load').onclick=()=>{let name=$('sessions').value;if(!db||!name)return say('Choose a saved session');if(dirty&&!confirm('Replace current changes?'))return;ready()
+ let req=db.transaction('projects').objectStore('projects').get(name);req.onsuccess=()=>{let d=req.result;if(!d)return
+ pattern=d.pattern;tracks=d.tracks.map(t=>({...t,audio:unpack(t.audio)}));samples=Object.fromEntries(d.samples.map(([k,v])=>[k,unpack(v)]));padMap=d.padMap;knobs=d.knobs;oct=d.oct;$('voice').selectedIndex=d.voice;$('bpm').value=d.tempo;$('name').value=name;d.values.forEach((v,i)=>set(i,v));keyboard();show();draw();dirty=false;say('Opened '+name)}}
+$('bpm').onchange=$('voice').onchange=()=>dirty=true
+window.onpagehide=()=>{stop();disconnect();if(port)port.onmidimessage=null}
+window.onbeforeunload=e=>{if(dirty||recording){e.preventDefault();e.returnValue=''}}
+$('bounce').onclick=async()=>{ready();let bar=step()*16,n=Math.max(1,Math.ceil(Math.max(0,...tracks.filter(t=>!t.mute).map(t=>t.duration+t.shift/1000))/bar))
+ if(n*bar>620)return say('Mix exceeds ten minutes')
+ try{say('Rendering…');let c=new OfflineAudioContext(2,Math.ceil((bar*n+1.6)*44100),44100),g=graph(c);layers(g,0)
+ for(let i=0;i<n*16;i++)tick(g,i,step()*i)
+ let audio=await c.startRendering(),l=audio.getChannelData(0),r=audio.getChannelData(1),bytes=l.length*4,w=new DataView(new ArrayBuffer(44+bytes))
+ function str(i,s){[...s].forEach((ch,j)=>w.setUint8(i+j,ch.charCodeAt(0)))}
+ str(0,'RIFF');w.setUint32(4,bytes+36,true);str(8,'WAVEfmt ');w.setUint32(16,16,true);w.setUint16(20,1,true);w.setUint16(22,2,true);w.setUint32(24,44100,true);w.setUint32(28,176400,true);w.setUint16(32,4,true);w.setUint16(34,16,true);str(36,'data');w.setUint32(40,bytes,true)
+ const pcm=x=>Math.max(-32767,Math.min(32767,Math.round(x*32767)))
+ for(let i=0;i<l.length;i++){w.setInt16(44+i*4,pcm(l[i]),true);w.setInt16(46+i*4,pcm(r[i]),true)}
+ let a=document.createElement('a');a.download=$('name').value+'.wav';a.href=URL.createObjectURL(new Blob([w.buffer],{type:'audio/wav'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('Stereo WAV ready')
+ }catch(e){say('Render failed · '+e.message)}}
+</script></html>
