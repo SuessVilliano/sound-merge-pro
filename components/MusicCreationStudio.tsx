@@ -258,11 +258,39 @@ export const MusicCreationStudio: React.FC<MusicCreationStudioProps> = ({ user, 
       }
   };
 
+  const [roomOpen, setRoomOpen] = useState(false);
+  const room = useRef<HTMLIFrameElement>(null);
+  const sendHistory = () => {
+    const tracks = forgeHistory
+      .filter(track => typeof track.audioUrl === 'string' && track.audioUrl)
+      .map(({ title, audioUrl }) => ({ title: title || 'Untitled', audioUrl }));
+    room.current?.contentWindow?.postMessage({ type: 'forge-tracks', tracks }, window.location.origin);
+  };
+  useEffect(() => {
+    if (roomOpen) sendHistory();
+  }, [forgeHistory, roomOpen]);
+
+  if (roomOpen) return (
+    <div className="flex flex-col h-[calc(100vh-100px)] -m-8 bg-slate-950">
+      <button className="self-start px-5 py-3 text-sm text-indigo-200"
+        onClick={() => {
+          if (window.confirm('Close Live Room? Stop recording and save first. Unsaved takes will be lost.')) setRoomOpen(false);
+        }}>← Back to Forge</button>
+      <iframe ref={room} key={user.uid} title="Live Room" className="flex-1 w-full border-0"
+        src={'/live-room.html#' + encodeURIComponent(user.uid)}
+        allow="microphone 'self'; midi 'self'; speaker-selection 'self'" onLoad={sendHistory} />
+    </div>
+  );
+
   return (
     <div className="flex h-[calc(100vh-100px)] bg-slate-950 -m-8 overflow-hidden font-sans">
         
         {/* LEFT: CONTROL DECK */}
         <div className="w-[380px] bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 animate-in slide-in-from-left duration-500">
+            <button onClick={() => { togglePlayPause(false); setRoomOpen(true); }}
+              className="m-3 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white disabled:opacity-40">
+              <AudioLines className="w-5 h-5" /> Live Room · MPK &amp; vocals
+            </button>
             <div className="h-16 border-b border-slate-800 flex bg-slate-950/50 p-1">
                 <button 
                     onClick={() => setActiveTab('forge')}
